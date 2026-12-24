@@ -1,0 +1,1843 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Idiyappam Billing System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            color: #20283a;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 235px;
+            background: #182238;
+            color: white;
+            padding: 25px 15px;
+        }
+
+        .brand-group {
+            margin: 5px 0 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-height: 48px;
+            padding: 4px 6px;
+            color: white;
+            font-size: 16px;
+            line-height: 1.15;
+            font-weight: 700;
+        }
+
+        .brand img {
+            width: 48px;
+            height: 48px;
+            object-fit: cover;
+            border-radius: 9px;
+            flex: 0 0 48px;
+        }
+
+        .nav-button {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 8px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: #cbd5e1;
+            text-align: left;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .nav-button:hover,
+        .nav-button.active {
+            background: #30415f;
+            color: white;
+        }
+
+        .main {
+            flex: 1;
+            padding: 30px;
+            min-width: 0;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 27px;
+        }
+
+        .header p {
+            color: #778196;
+            margin-top: 7px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .card, .panel {
+            background: white;
+            padding: 23px;
+            border-radius: 13px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.04);
+        }
+
+        .card p {
+            color: #778196;
+            margin-bottom: 12px;
+        }
+
+        .card h2 {
+            font-size: 27px;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        button.primary {
+            background: #3659d9;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button.secondary {
+            background: #edf1fb;
+            color: #304b9a;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.88;
+        }
+
+        .panel {
+            margin-bottom: 20px;
+        }
+
+        .panel h3 {
+            margin-bottom: 18px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 7px;
+            color: #596579;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dce1ea;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            background: white;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 450px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #edf0f5;
+            text-align: left;
+        }
+
+        th {
+            color: #778196;
+            font-size: 13px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .message {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            background: #e9f8ef;
+            color: #176b36;
+            display: none;
+            overflow-wrap: anywhere;
+        }
+
+        .help-text {
+            color: #778196;
+            font-size: 12px;
+            margin-top: -10px;
+            margin-bottom: 15px;
+        }
+
+        @media(max-width: 800px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 15px;
+            }
+
+            .brand {
+                margin-bottom: 15px;
+            }
+
+            .main {
+                padding: 18px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 520px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .delete-btn {
+        background-color: #e53935;
+        color: white;
+        border: none;
+        padding: 8px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        }
+
+        .delete-btn:hover {
+            background-color: #c62828;
+        }
+            .shop-filter {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-container {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        }
+
+        .search-container input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        .search-container button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            background: #555;
+            color: white;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="brand-group">
+            <div class="brand"><img alt="Idiyappam dish" src="data:image/jpeg;base64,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"><span>Idiyappam Billing</span></div>
+            
+        </div>
+
+        <button class="nav-button active" onclick="showPage('dashboard', this)">🏠 Dashboard</button>
+        <button class="nav-button" onclick="showPage('daily', this)">📊 Daily Summary</button>
+        <button class="nav-button" onclick="showPage('monthly-report', this)">📅 Monthly Sales Report</button>
+        <button class="nav-button" onclick="showPage('shop-balances', this); loadShopBalances()">📋 Shop-wise Balances</button>
+        <button class="nav-button" onclick="showPage('shops', this)">🏪 Shops</button>
+        <button class="nav-button" onclick="showPage('bills', this)">🧾 Create Bill</button>
+        <button class="nav-button" onclick="showPage('payments', this)">💰 Payments</button>
+        <button class="nav-button" onclick="showPage('history', this)">📚 Bill History</button>
+        <button class="nav-button" onclick="showPage('ledger', this)">📒 Shop Ledger</button>
+        <hr style="border-color:#30415f;margin:15px 5px;">
+        <div class="brand"><img alt="Sevai dish" src="data:image/jpeg;base64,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"><span>Sevai Billing</span></div>
+        <button class="nav-button" onclick="showPage('sevai-bills', this)">🥣 Create Sevai Bill</button>
+        <button class="nav-button" onclick="showPage('sevai-payments', this)">💰 Sevai Payments</button>
+        <button class="nav-button" onclick="showPage('sevai-history', this)">📚 Sevai Bill History</button>
+        <button class="nav-button" onclick="showPage('sevai-ledger', this)">📒 Sevai Ledger</button>
+    </aside>
+
+    <main class="main">
+
+        <!-- DASHBOARD -->
+        
+        <section id="dashboard">
+            <div class="header">
+                <div>
+                    <h1>Dashboard</h1>
+                    <p>Idiyappam and Sevai Business Overview</p>
+                </div>
+                <div>
+                    <p id="dashboardDate"></p>
+                </div>
+            </div>
+            
+            <!-- GENERAL SUMMARY -->
+            <div class="cards">
+                <div class="card">
+                    <p>Total Shops</p>
+                    <h2 id="shopCount">0</h2>
+                </div>
+
+                <div class="card">
+                    <p>Total Bills</p>
+                    <h2 id="billCount">0</h2>
+                </div>
+            </div>
+
+            <!-- IDIYAPPAM -->
+            <div class="panel">
+                <h3>🥢 Idiyappam Summary</h3>
+                <div class="cards">
+                    <div class="card">
+                        <p>Today's Pieces</p>
+                        <h2 id="idiyappamPieces">0</h2>
+                    </div>
+                    <div class="card">
+                        <p>Today's Sales</p>
+                        <h2 id="idiyappamSales">₹0</h2>
+                    </div>
+                    <div class="card">
+                        <p>Payments Received</p>
+                        <h2 id="idiyappamPayments">₹0</h2>
+                    </div>
+                    <div class="card">
+                        <p>Outstanding</p>
+                        <h2 id="idiyappamOutstanding">₹0</h2>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEVAI -->
+            <div class="panel">
+                <h3>🥣 Sevai Summary</h3>
+                <div class="cards">
+                    <div class="card">
+                        <p>Today's Quantity</p>
+                        <h2 id="sevaiKg">0 kg</h2>
+                    </div>
+                    <div class="card">
+                        <p>Today's Sales</p>
+                        <h2 id="sevaiSales">₹0</h2>
+                    </div>
+                    <div class="card">
+                        <p>Payments Received</p>
+                        <h2 id="sevaiPayments">₹0</h2>
+                    </div>
+                    <div class="card">
+                        <p>Outstanding</p>
+                        <h2 id="sevaiOutstanding">₹0</h2>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COMBINED -->
+            <div class="panel">
+                <h3>📊 Combined Business Summary</h3>
+                <div class="cards">
+                    <div class="card">
+                        <p>Total Sales</p>
+                        <h2 id="combinedSales">₹0</h2>
+                    </div>
+                    <div class="card">
+                        <p>Total Payments</p>
+                        <h2 id="combinedPayments">₹0</h2>
+                    </div>
+                    <div class="card">
+                        <p>Total Outstanding</p>
+                        <h2 id="combinedOutstanding">₹0</h2>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EXISTING QUICK ACTIONS -->
+            <div class="panel">
+                <h3>Quick Actions</h3>
+                <div class="actions">
+                    <button class="primary" onclick="showPage('shops')">+ Add Shop</button>
+                    <button class="primary" onclick="showPage('bills')">+ Create Bill</button>
+                    <button class="secondary" onclick="showPage('payments')">Record Payment</button>
+                    <button class="secondary" onclick="showPage('history')">View History</button>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- DAILY SUMMARY -->
+        <section id="daily" class="hidden">
+            <div class="header">
+                <div>
+                    <h1>Daily Summary</h1>
+                    <p id="summaryDate">Today's business overview</p>
+                </div>
+                <button class="primary" onclick="loadDailySummary()">Refresh</button>
+            </div>
+
+            <!-- IDIYAPPAM DAILY SUMMARY -->
+            <h2>🥢 Idiyappam Daily Summary</h2>
+
+            <div class="cards" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+                <div class="card">
+                    <p>Total Idiyappam Supplied</p>
+                    <h2 id="dailyPieces">0</h2>
+                    <p>Pieces</p>
+                </div>
+
+                <div class="card">
+                    <p>Total Sales Today</p>
+                    <h2 id="dailySales">₹0.00</h2>
+                </div>
+
+                <div class="card">
+                    <p>Payments Received Today</p>
+                    <h2 id="dailyPayments">₹0.00</h2>
+                </div>
+
+                <div class="card">
+                    <p>Total Outstanding</p>
+                    <h2 id="dailyOutstanding">₹0.00</h2>
+                </div>
+            </div>
+
+            <!-- SEVAI DAILY SUMMARY -->
+            <h2 style="margin-top: 30px;">🥣 Sevai Daily Summary</h2>
+
+            <div class="cards" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+                <div class="card">
+                    <p>Total Sevai Supplied</p>
+                    <h2 id="dailySevaiKg">0 kg</h2>
+                </div>
+
+                <div class="card">
+                    <p>Total Sales Today</p>
+                    <h2 id="dailySevaiSales">₹0.00</h2>
+                </div>
+
+                <div class="card">
+                    <p>Payments Received Today</p>
+                    <h2 id="dailySevaiPayments">₹0.00</h2>
+                </div>
+
+                <div class="card">
+                    <p>Total Outstanding</p>
+                    <h2 id="dailySevaiOutstanding">₹0.00</h2>
+                </div>
+            </div>
+        </section>
+        
+
+
+        <!-- MONTHLY SALES REPORT -->
+        <section id="monthly-report" class="hidden">
+            <div class="header">
+                <div>
+                    <h1>Monthly Sales Report</h1>
+                    <p>Monthly Idiyappam and Sevai business overview</p>
+                </div>
+                <button class="primary" onclick="loadMonthlyReport()">Refresh</button>
+            </div>
+
+            <div class="panel">
+                <h3>Select Report Month</h3>
+                <div class="form-grid">
+                    <div>
+                        <label for="reportMonth">Month</label>
+                        <select id="reportMonth">
+                            <option value="1">January</option><option value="2">February</option>
+                            <option value="3">March</option><option value="4">April</option>
+                            <option value="5">May</option><option value="6">June</option>
+                            <option value="7">July</option><option value="8">August</option>
+                            <option value="9">September</option><option value="10">October</option>
+                            <option value="11">November</option><option value="12">December</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="reportYear">Year</label>
+                        <input id="reportYear" type="number" min="2000" max="2100" step="1">
+                    </div>
+                </div>
+                <button class="primary" onclick="loadMonthlyReport()">Generate Report</button>
+                <p id="monthlyReportPeriod" style="margin-top:12px;color:#778196;"></p>
+            </div>
+
+            <h2>🥢 Idiyappam Summary</h2>
+            <div class="cards" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+                <div class="card"><p>Total Pieces</p><h2 id="monthlyIdiyappamPieces">0</h2></div>
+                <div class="card"><p>Idiyappam Sales</p><h2 id="monthlyIdiyappamSales">₹0.00</h2></div>
+                <div class="card"><p>Payments Received</p><h2 id="monthlyIdiyappamPayments">₹0.00</h2></div>
+                <div class="card"><p>Outstanding at Month End</p><h2 id="monthlyIdiyappamOutstanding">₹0.00</h2></div>
+            </div>
+
+            <h2 style="margin-top:25px;">🥣 Sevai Summary</h2>
+            <div class="cards" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+                <div class="card"><p>Total Quantity</p><h2 id="monthlySevaiKg">0 kg</h2></div>
+                <div class="card"><p>Sevai Sales</p><h2 id="monthlySevaiSales">₹0.00</h2></div>
+                <div class="card"><p>Payments Received</p><h2 id="monthlySevaiPayments">₹0.00</h2></div>
+                <div class="card"><p>Outstanding at Month End</p><h2 id="monthlySevaiOutstanding">₹0.00</h2></div>
+            </div>
+
+            <h2 style="margin-top:25px;">📊 Combined Summary</h2>
+            <div class="cards" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+                <div class="card"><p>Total Sales</p><h2 id="monthlyCombinedSales">₹0.00</h2></div>
+                <div class="card"><p>Total Payments</p><h2 id="monthlyCombinedPayments">₹0.00</h2></div>
+                <div class="card"><p>Total Outstanding</p><h2 id="monthlyCombinedOutstanding">₹0.00</h2></div>
+            </div>
+
+            <div class="panel">
+                <h3>Shop-wise Monthly Sales</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Shop Name</th><th>Idiyappam Pieces</th><th>Idiyappam Sales</th><th>Sevai (kg)</th><th>Sevai Sales</th><th>Total Sales</th></tr></thead>
+                        <tbody id="monthlyShopSalesTable"><tr><td colspan="6">Select a month and generate the report.</td></tr></tbody>
+                        <tfoot id="monthlyShopSalesFooter"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SHOP-WISE BALANCES -->
+        <section id="shop-balances" class="hidden">
+
+            <div class="header">
+                <div>
+                    <h1>Shop-wise Balances</h1>
+                    <p>Idiyappam and Sevai outstanding balances</p>
+                </div>
+
+                <button class="primary" onclick="loadShopBalances()">
+                    Refresh
+                </button>
+            </div>
+
+            <!-- Shop Status Filters -->
+            <div class="shop-filter">
+                <button id="allBalanceShopBtn" class="primary"
+                    onclick="filterShopBalances('all')">
+                    All Shops
+                </button>
+                <button id="activeBalanceShopBtn" class="secondary"
+                    onclick="filterShopBalances('active')">
+                    Active Shops
+                </button>
+                <button id="inactiveBalanceShopBtn" class="secondary"
+                    onclick="filterShopBalances('inactive')">
+                    Inactive Shops
+                </button>
+            </div>
+
+            <!-- Search -->
+            <div style="margin: 20px 0;">
+                <input
+                    type="text"
+                    id="balanceSearch"
+                    placeholder="Search shop name..."
+                    oninput="filterShopBalances()"
+                    style="width:100%; padding:12px; border-radius:8px;"
+                >
+            </div>
+
+            <!-- Balance Table -->
+            <div class="card" style="overflow-x:auto;">
+
+                <table style="width:100%; border-collapse:collapse;">
+                    <thead>
+                        <tr>
+                            <th>Shop Name</th>
+                            <th>Idiyappam</th>
+                            <th>Sevai</th>
+                            <th>Total Outstanding</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="shopBalanceTable">
+                        <tr>
+                            <td colspan="5">Loading balances...</td>
+                        </tr>
+                    </tbody>
+
+                    <tfoot id="shopBalanceFooter"></tfoot>
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- SHOPS -->
+        <section id="shops" class="hidden">
+            <div class="header">
+                <h1>Manage Shops</h1>
+            </div>
+
+            <div class="shop-filter">
+                <button id="allShopBtn" class="primary"
+                    onclick="filterShops('all')">
+                    All Shops
+                </button>
+
+                <button id="activeShopBtn" class="secondary"
+                    onclick="filterShops('active')">
+                    Active Shops
+                </button>
+
+                <button id="inactiveShopBtn" class="secondary"
+                    onclick="filterShops('inactive')">
+                    Inactive Shops
+                </button>
+            </div>
+            <div class="panel">
+                <h3>Add New Shop</h3>
+
+                <form id="shopForm">
+
+                    <div class="form-grid">
+
+                        <div>
+                            <label>Shop Name</label>
+                            <input id="shopName" required placeholder="Enter shop name">
+                        </div>
+
+                        <div>
+                            <label>WhatsApp Number (with country code)</label>
+                            <input id="whatsapp" required placeholder="919876543210">
+                        </div>
+
+                        <div style="grid-column: 1 / -1;">
+                            <label>Products supplied to this shop</label>
+                            <label style="display:inline-flex;align-items:center;gap:8px;margin-right:20px;">
+                                <input id="hasIdiyappam" type="checkbox" checked style="width:auto;margin:0;"> Idiyappam
+                            </label>
+                            <label style="display:inline-flex;align-items:center;gap:8px;">
+                                <input id="hasSevai" type="checkbox" style="width:auto;margin:0;"> Sevai
+                            </label>
+                        </div>
+
+                        <div id="idiyappamPriceField">
+                            <label>Price Per Idiyappam (₹)</label>
+                            <input id="price" type="number" min="0.01" step="0.01" value="5">
+                        </div>
+
+                        <div id="sevaiPriceField">
+                            <label>Price Per Sevai (₹ / kg)</label>
+                            <input id="pricePerKg" type="number" min="0.01" step="0.01" placeholder="Enter price per kg" disabled>
+                        </div>
+
+                        <div>
+                            <label>Previous Outstanding Balance (₹)</label>
+                            <input
+                                id="openingBalance"
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                value="0"
+                                required
+                            >
+                            <p class="help-text">
+                                Enter 0 if the shop has no previous balance.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <button class="primary" type="submit">Save Shop</button>
+                </form>
+
+                <div id="shopMessage" class="message"></div>
+            </div>
+
+            <div class="panel">
+                <h3>Shop List</h3>
+                <!-- Search Shops -->
+            <div class="search-container">
+                <input
+                    type="text"
+                    id="shopSearch"
+                    placeholder="Search by shop name or ID..."
+                    oninput="searchShops()"
+                >
+                <button onclick="clearShopSearch()">Clear</button>
+            </div>
+
+<!-- Shops Table -->
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Shop</th>
+                                <th>Phone</th>
+                                <th>Idiyappam / Sevai Rate</th>
+                                <th>Opening Balance</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="shopTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- CREATE BILL -->
+        <section id="bills" class="hidden">
+            <div class="header">
+                <h1>Create Bill</h1>
+            </div>
+
+            <div class="panel">
+                <h3>New Idiyappam Bill</h3>
+
+                <form id="billForm">
+                    <label>Select Shop</label>
+                    <select id="billShop" required></select>
+
+                    <label>Quantity (pieces)</label>
+                    <input id="quantity" type="number" min="1" required>
+
+                    <button class="primary" type="submit">Generate Bill</button>
+                </form>
+
+                <div id="billMessage" class="message"></div>
+            </div>
+        </section>
+
+        <!-- PAYMENTS -->
+        <section id="payments" class="hidden">
+            <div class="header">
+                <h1>Record Payment</h1>
+            </div>
+
+            <div class="panel">
+                <h3>Payment Details</h3>
+
+                <form id="paymentForm">
+                    <label>Select Shop</label>
+                    <select id="paymentShop" required></select>
+
+                    <label>Amount Received (₹)</label>
+                    <input id="paymentAmount" type="number" min="0.01" step="0.01" required>
+
+                    <label>Payment Mode</label>
+                    <select id="paymentMode">
+                        <option>Cash</option>
+                        <option>UPI</option>
+                        <option>Bank Transfer</option>
+                    </select>
+
+                    <label>Notes</label>
+                    <input id="paymentNotes" placeholder="Optional notes">
+
+                    <button class="primary" type="submit">Save Payment</button>
+                </form>
+
+                <div id="paymentMessage" class="message"></div>
+            </div>
+        </section>
+
+        <!-- BILL HISTORY -->
+        <section id="history" class="hidden">
+            <div class="header">
+                <h1>Bill History</h1>
+            </div>
+
+            <div class="panel">
+                <label>Select Shop</label>
+                <select id="historyShop"></select>
+
+                <button class="primary" onclick="loadHistory()">View Bills</button>
+
+                <div class="table-wrap" style="margin-top:20px">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Bill ID</th>
+                                <th>Date</th>
+                                <th>Quantity</th>
+                                <th>Rate</th>
+                                <th>Total</th>
+                                <th>WhatsApp</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SHOP LEDGER -->
+        <section id="ledger" class="hidden">
+
+            <div class="header">
+                <div>
+                    <h1>Shop Ledger</h1>
+                    <p>View complete shop account transactions</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>Select Shop</h3>
+
+                <select id="ledgerShop"></select>
+
+                <button class="primary" onclick="loadLedger()">
+                    View Ledger
+                </button>
+            </div>
+
+            <div id="ledgerDetails" class="hidden">
+
+                <div class="cards">
+                    <div class="card">
+                        <p>Opening Balance</p>
+                        <h2 id="ledgerOpening">₹0</h2>
+                    </div>
+
+                    <div class="card">
+                        <p>Total Bills</p>
+                        <h2 id="ledgerBills">₹0</h2>
+                    </div>
+
+                    <div class="card">
+                        <p>Total Payments</p>
+                        <h2 id="ledgerPayments">₹0</h2>
+                    </div>
+
+                    <div class="card">
+                        <p>Outstanding</p>
+                        <h2 id="ledgerOutstanding">₹0</h2>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Transaction History</h3>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Reference</th>
+                                    <th>Details</th>
+                                    <th>Amount</th>
+                                    <th>Balance</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="ledgerTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SEVAI BILLING -->
+        <section id="sevai-bills" class="hidden">
+            <div class="header"><h1>Create Sevai Bill</h1></div>
+            <div class="panel">
+                <h3>New Sevai Bill</h3>
+                <form id="sevaiBillForm">
+                    <label>Select Sevai Shop</label>
+                    <select id="sevaiBillShop" required></select>
+                    <label>Quantity (kg)</label>
+                    <input id="sevaiQuantity" type="number" min="0.01" step="0.01" required>
+                    <button class="primary" type="submit">Generate Sevai Bill</button>
+                </form>
+                <div id="sevaiBillMessage" class="message"></div>
+            </div>
+        </section>
+
+        <!-- SEVAI PAYMENTS -->
+        <section id="sevai-payments" class="hidden">
+            <div class="header"><h1>Sevai Payments</h1></div>
+            <div class="panel">
+                <h3>Record Sevai Payment</h3>
+                <form id="sevaiPaymentForm">
+                    <label>Select Sevai Shop</label>
+                    <select id="sevaiPaymentShop" required></select>
+                    <label>Amount Received (₹)</label>
+                    <input id="sevaiPaymentAmount" type="number" min="0.01" step="0.01" required>
+                    <label>Payment Mode</label>
+                    <select id="sevaiPaymentMode"><option>Cash</option><option>UPI</option><option>Bank Transfer</option></select>
+                    <label>Notes</label>
+                    <input id="sevaiPaymentNotes" placeholder="Optional notes">
+                    <button class="primary" type="submit">Save Sevai Payment</button>
+                </form>
+                <div id="sevaiPaymentMessage" class="message"></div>
+            </div>
+        </section>
+
+        <!-- SEVAI HISTORY -->
+        <section id="sevai-history" class="hidden">
+            <div class="header"><h1>Sevai Bill History</h1></div>
+            <div class="panel">
+                <label>Select Sevai Shop</label>
+                <select id="sevaiHistoryShop"></select>
+                <button class="primary" onclick="loadSevaiHistory()">View Sevai Bills</button>
+                <div class="table-wrap" style="margin-top:20px">
+                    <table>
+                        <thead><tr><th>Bill ID</th><th>Date</th><th>Quantity (kg)</th><th>Rate / kg</th><th>Total</th><th>WhatsApp</th></tr></thead>
+                        <tbody id="sevaiHistoryTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEVAI LEDGER -->
+        <section id="sevai-ledger" class="hidden">
+            <div class="header"><h1>Sevai Ledger</h1></div>
+            <div class="panel">
+                <label>Select Sevai Shop</label>
+                <select id="sevaiLedgerShop"></select>
+                <button class="primary" onclick="loadSevaiLedger()">View Sevai Ledger</button>
+            </div>
+            <div id="sevaiLedgerDetails" class="hidden">
+                <div class="cards" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+                    <div class="card"><p>Total Sevai Bills</p><h2 id="sevaiLedgerBills">₹0.00</h2></div>
+                    <div class="card"><p>Total Sevai Payments</p><h2 id="sevaiLedgerPayments">₹0.00</h2></div>
+                    <div class="card"><p>Outstanding Sevai Balance</p><h2 id="sevaiLedgerOutstanding">₹0.00</h2></div>
+                </div>
+                <div class="panel">
+                    <h3>Sevai Transaction History</h3>
+                    <div class="table-wrap"><table>
+                        <thead><tr><th>Date</th><th>Type</th><th>Reference</th><th>Details</th><th>Amount</th><th>Balance</th></tr></thead>
+                        <tbody id="sevaiLedgerTable"></tbody>
+                    </table></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script>
+    const API = "";
+
+    // PAGE NAVIGATION
+    
+    function showPage(page, button) {
+        document.querySelectorAll("main section").forEach(section => section.classList.add("hidden"));
+        const selectedPage = document.getElementById(page);
+        if (!selectedPage) { console.error("Page section not found:", page); return; }
+        selectedPage.classList.remove("hidden");
+        document.querySelectorAll(".nav-button").forEach(navButton => navButton.classList.remove("active"));
+        if (button) button.classList.add("active");
+
+        if (page === "dashboard") loadDashboard();
+        if (page === "daily") loadDailySummary();
+        if (page === "monthly-report") loadMonthlyReport();
+        if (page === "shops") loadShops();
+        if (["bills", "payments", "history", "ledger", "sevai-bills", "sevai-payments", "sevai-history", "sevai-ledger"].includes(page)) loadShopOptions();
+    }
+
+
+    // API REQUEST FUNCTION
+    async function request(url, options = {}) {
+
+        const response = await fetch(API + url, options);
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Something went wrong");
+        }
+
+        return data;
+    }
+
+
+    // DISPLAY MESSAGE
+    function showMessage(id, message) {
+
+        const element = document.getElementById(id);
+
+        element.style.display = "block";
+        element.textContent = message;
+    }
+
+
+    // DAILY SUMMARY
+    
+async function loadDailySummary() {
+    try {
+        // Load Idiyappam summary
+        const data = await request("/daily-summary");
+
+        // Load Sevai summary
+        const sevai = await request("/sevai-daily-summary");
+
+        document.getElementById("summaryDate").textContent =
+            "Business overview for " + data.date;
+
+        // Idiyappam
+        document.getElementById("dailyPieces").textContent =
+            data.total_pieces;
+
+        document.getElementById("dailySales").textContent =
+            "₹" + Number(data.total_sales).toFixed(2);
+
+        document.getElementById("dailyPayments").textContent =
+            "₹" + Number(data.payments_received).toFixed(2);
+
+        document.getElementById("dailyOutstanding").textContent =
+            "₹" + Number(data.total_outstanding).toFixed(2);
+
+        // Sevai
+        document.getElementById("dailySevaiKg").textContent =
+            Number(sevai.total_kg) + " kg";
+
+        document.getElementById("dailySevaiSales").textContent =
+            "₹" + Number(sevai.total_sales).toFixed(2);
+
+        document.getElementById("dailySevaiPayments").textContent =
+            "₹" + Number(sevai.payments_received).toFixed(2);
+
+        document.getElementById("dailySevaiOutstanding").textContent =
+            "₹" + Number(sevai.total_outstanding).toFixed(2);
+
+    } catch (error) {
+        alert("Unable to load Daily Summary: " + error.message);
+    }
+}
+
+
+
+    // DASHBOARD
+    
+async function loadDashboard() {
+    try {
+        // Load existing shop and bill counts
+        const shops = await request("/shops");
+
+        let billCount = 0;
+
+        
+        for (const shop of shops) {
+
+            // Count Idiyappam bills
+            const bills = await request(`/shops/${shop.id}/bills`);
+            billCount += bills.bill_history.length;
+
+            // Count Sevai bills
+            const sevaiBills = await request(`/shops/${shop.id}/sevai-bills`);
+            billCount += sevaiBills.bills.length;
+        }
+
+
+        document.getElementById("shopCount").textContent = shops.length;
+        document.getElementById("billCount").textContent = billCount;
+
+        // Load combined Idiyappam and Sevai figures
+        const data = await request("/combined-dashboard");
+        const sevaiSummary = await request("/sevai-daily-summary");
+
+        // Idiyappam
+        document.getElementById("idiyappamPieces").textContent =
+            data.idiyappam.total_pieces;
+
+        document.getElementById("idiyappamSales").textContent =
+            "₹" + data.idiyappam.sales.toFixed(2);
+
+        document.getElementById("idiyappamPayments").textContent =
+            "₹" + data.idiyappam.payments_received.toFixed(2);
+
+        document.getElementById("idiyappamOutstanding").textContent =
+            "₹" + data.idiyappam.outstanding.toFixed(2);
+
+        // Sevai
+        document.getElementById("sevaiKg").textContent =
+        sevaiSummary.total_kg + " kg";
+
+        document.getElementById("sevaiSales").textContent =
+        "₹" + sevaiSummary.total_sales.toFixed(2);
+
+        document.getElementById("sevaiPayments").textContent =
+        "₹" + sevaiSummary.payments_received.toFixed(2);
+
+        document.getElementById("sevaiOutstanding").textContent =
+        "₹" + sevaiSummary.total_outstanding.toFixed(2);
+
+        // Combined
+        document.getElementById("combinedSales").textContent =
+            "₹" + data.combined.sales.toFixed(2);
+
+        document.getElementById("combinedPayments").textContent =
+            "₹" + data.combined.payments_received.toFixed(2);
+
+        document.getElementById("combinedOutstanding").textContent =
+            "₹" + data.combined.outstanding.toFixed(2);
+
+        // Dashboard date
+        document.getElementById("dashboardDate").textContent =
+            "Date: " + data.date;
+
+    } catch (error) {
+        console.error("Dashboard loading error:", error);
+    }
+}
+
+
+
+    // LOAD SHOP LIST
+
+    let allShops = [];
+    let currentShopFilter = "all";
+
+    async function loadShops() {
+        try {
+            // The API must return both active and inactive shops.
+            allShops = await request("/shops");
+            renderShopList();
+        } catch (error) {
+            alert("Unable to load shops: " + error.message);
+        }
+    }
+
+    function filterShops(status) {
+        currentShopFilter = status;
+
+        document.getElementById("allShopBtn").classList.toggle(
+            "primary", status === "all"
+        );
+        document.getElementById("allShopBtn").classList.toggle(
+            "secondary", status !== "all"
+        );
+        document.getElementById("activeShopBtn").classList.toggle(
+            "primary", status === "active"
+        );
+        document.getElementById("activeShopBtn").classList.toggle(
+            "secondary", status !== "active"
+        );
+        document.getElementById("inactiveShopBtn").classList.toggle(
+            "primary", status === "inactive"
+        );
+        document.getElementById("inactiveShopBtn").classList.toggle(
+            "secondary", status !== "inactive"
+        );
+
+        renderShopList();
+    }
+
+    function searchShops() {
+        renderShopList();
+    }
+
+    function renderShopList() {
+        const query = document.getElementById("shopSearch").value
+            .trim().toLowerCase();
+
+        const filteredShops = allShops.filter(shop => {
+            const isActive = Number(shop.is_active) === 1;
+            const matchesStatus = currentShopFilter === "all"
+                ? true
+                : currentShopFilter === "active"
+                    ? isActive
+                    : !isActive;
+            const shopName = String(shop.shop_name || "").toLowerCase();
+            const matchesSearch =
+                String(shop.id).includes(query) || shopName.includes(query);
+
+            return matchesStatus && matchesSearch;
+        });
+
+        const table = document.getElementById("shopTable");
+
+        if (filteredShops.length === 0) {
+            table.innerHTML = '<tr><td colspan="6">No shops found.</td></tr>';
+            return;
+        }
+
+        table.innerHTML = filteredShops.map(shop => `
+            <tr>
+                <td>${shop.id}</td>
+                <td>${escapeHtml(shop.shop_name)}</td>
+                <td>${escapeHtml(shop.whatsapp_number || "")}</td>
+                <td>
+                    ${Number(shop.has_idiyappam)
+                        ? `Idiyappam ₹${Number(shop.price_per_piece).toFixed(2)}` : "—"}
+                    <br>
+                    ${Number(shop.has_sevai)
+                        ? `Sevai ₹${Number(shop.price_per_kg).toFixed(2)}/kg` : "—"}
+                </td>
+                <td>₹${Number(shop.opening_balance || 0).toFixed(2)}</td>
+                <td>
+                    ${Number(shop.is_active) === 1
+                        ? `<button class="delete-btn" onclick="deleteShop(${shop.id}, ${JSON.stringify(String(shop.shop_name))})">Deactivate</button>`
+                        : '<span>Inactive</span>'}
+                </td>
+            </tr>
+        `).join("");
+    }
+
+
+    function clearShopSearch() {
+        document.getElementById("shopSearch").value = "";
+        loadShops();
+    }
+
+
+
+    async function deleteShop(shopId, shopName) {
+
+        const confirmed = confirm(
+            `Are you sure you want to deactivate ${shopName}?`
+        );
+
+        if (!confirmed) return;
+
+        try {
+            await request(`/shops/${shopId}`, {
+                method: "DELETE"
+            });
+
+            alert("Shop deactivated successfully!");
+
+            await loadShops();
+            await loadShopOptions();
+            await loadDashboard();
+
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+
+    // LOAD PRODUCT-SPECIFIC SHOP DROPDOWNS
+    async function loadShopOptions() {
+        try {
+            const shops = await request("/shops");
+            const dropdowns = [
+                { id: "billShop", filter: shop => shop.has_idiyappam !== false && Number(shop.has_idiyappam) !== 0 },
+                { id: "paymentShop", filter: shop => shop.has_idiyappam !== false && Number(shop.has_idiyappam) !== 0 },
+                { id: "historyShop", filter: shop => shop.has_idiyappam !== false && Number(shop.has_idiyappam) !== 0 },
+                { id: "ledgerShop", filter: shop => shop.has_idiyappam !== false && Number(shop.has_idiyappam) !== 0 },
+                { id: "sevaiBillShop", filter: shop => Boolean(Number(shop.has_sevai)) },
+                { id: "sevaiPaymentShop", filter: shop => Boolean(Number(shop.has_sevai)) },
+                { id: "sevaiHistoryShop", filter: shop => Boolean(Number(shop.has_sevai)) },
+                { id: "sevaiLedgerShop", filter: shop => Boolean(Number(shop.has_sevai)) }
+            ];
+            dropdowns.forEach(({ id, filter }) => {
+                const select = document.getElementById(id);
+                if (!select) return;
+                const previous = select.value;
+                const eligibleShops = shops.filter(filter);
+                select.innerHTML = `<option value="">Select a shop</option>` + eligibleShops.map(shop => `<option value="${shop.id}">${shop.shop_name}</option>`).join("");
+                if (eligibleShops.some(shop => String(shop.id) === previous)) select.value = previous;
+            });
+        } catch (error) { alert(error.message); }
+    }
+
+
+    // PRODUCT SELECTION AND PRICE FIELDS
+    function updateProductFields() {
+        const hasIdiyappam = document.getElementById("hasIdiyappam").checked;
+        const hasSevai = document.getElementById("hasSevai").checked;
+        const idiyappamPrice = document.getElementById("price");
+        const sevaiPrice = document.getElementById("pricePerKg");
+        document.getElementById("idiyappamPriceField").style.display = hasIdiyappam ? "block" : "none";
+        document.getElementById("sevaiPriceField").style.display = hasSevai ? "block" : "none";
+        idiyappamPrice.disabled = !hasIdiyappam;
+        idiyappamPrice.required = hasIdiyappam;
+        sevaiPrice.disabled = !hasSevai;
+        sevaiPrice.required = hasSevai;
+    }
+    document.getElementById("hasIdiyappam").addEventListener("change", updateProductFields);
+    document.getElementById("hasSevai").addEventListener("change", updateProductFields);
+    updateProductFields();
+
+    // ADD NEW SHOP
+    document.getElementById("shopForm").addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        try {
+            const result = await request("/shops", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    shop_name: document.getElementById("shopName").value,
+                    whatsapp_number: document.getElementById("whatsapp").value,
+                    price_per_piece: document.getElementById("hasIdiyappam").checked ? Number(document.getElementById("price").value) : 0,
+                    opening_balance: Number(document.getElementById("openingBalance").value),
+                    has_idiyappam: document.getElementById("hasIdiyappam").checked,
+                    has_sevai: document.getElementById("hasSevai").checked,
+                    price_per_kg: document.getElementById("hasSevai").checked ? Number(document.getElementById("pricePerKg").value) : 0
+                })
+            });
+
+            showMessage(
+                "shopMessage",
+                `${result.message}. Products: ${result.has_idiyappam ? "Idiyappam " : ""}${result.has_sevai ? "Sevai" : ""}`
+            );
+
+            event.target.reset();
+
+            document.getElementById("openingBalance").value = 0;
+            document.getElementById("hasIdiyappam").checked = true;
+            document.getElementById("hasSevai").checked = false;
+            updateProductFields();
+
+            loadShops();
+            loadShopOptions();
+            loadDashboard();
+
+        } catch (error) {
+            showMessage("shopMessage", error.message);
+        }
+    });
+
+
+    // CREATE BILL
+    document.getElementById("billForm").addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        try {
+            const result = await request("/bills", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    shop_id: Number(document.getElementById("billShop").value),
+                    quantity: Number(document.getElementById("quantity").value)
+                })
+            });
+
+            const whatsapp = await request(`/bills/${result.bill_id}/whatsapp`);
+
+            const messageElement = document.getElementById("billMessage");
+
+            messageElement.style.display = "block";
+
+            messageElement.innerHTML = `
+                <strong>Bill #${result.bill_id} generated successfully!</strong><br><br>
+                Previous Balance: ₹${Number(result.previous_balance).toFixed(2)}<br>
+                Today's Bill: ₹${Number(result.total_amount).toFixed(2)}<br>
+                <strong>Total Amount Due: ₹${Number(result.total_amount_due).toFixed(2)}</strong>
+            `;
+
+            const link = document.createElement("a");
+
+            link.href = whatsapp.whatsapp_url;
+            link.target = "_blank";
+            link.rel = "noopener";
+            link.textContent = "Open WhatsApp to send bill";
+            link.style.display = "block";
+            link.style.marginTop = "12px";
+            link.style.color = "#176b36";
+
+            messageElement.appendChild(link);
+
+            event.target.reset();
+
+            loadDashboard();
+
+        } catch (error) {
+            showMessage("billMessage", error.message);
+        }
+    });
+
+
+    // RECORD PAYMENT
+    document.getElementById("paymentForm").addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        try {
+            const result = await request("/payments", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    shop_id: Number(document.getElementById("paymentShop").value),
+                    amount: Number(document.getElementById("paymentAmount").value),
+                    payment_mode: document.getElementById("paymentMode").value,
+                    notes: document.getElementById("paymentNotes").value
+                })
+            });
+
+            showMessage(
+                "paymentMessage",
+                `${result.message}. Received ₹${Number(result.amount_received).toFixed(2)}`
+            );
+
+            event.target.reset();
+
+            loadDashboard();
+
+        } catch (error) {
+            showMessage("paymentMessage", error.message);
+        }
+    });
+
+
+    // BILL HISTORY
+    async function loadHistory() {
+
+        const shopId = document.getElementById("historyShop").value;
+
+        if (!shopId) {
+            alert("Please select a shop first.");
+            return;
+        }
+
+        try {
+            const result = await request(`/shops/${shopId}/bills`);
+
+            document.getElementById("historyTable").innerHTML =
+                result.bill_history.map(bill => `
+                    <tr>
+                        <td>${bill.id}</td>
+                        <td>${bill.bill_date}</td>
+                        <td>${bill.quantity}</td>
+                        <td>₹${Number(bill.price_per_piece).toFixed(2)}</td>
+                        <td>₹${Number(bill.total_amount).toFixed(2)}</td>
+                        <td>
+                            <button class="secondary" onclick="openWhatsApp(${bill.id})">
+                                Share
+                            </button>
+                        </td>
+                    </tr>
+                `).join("");
+
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+
+    // OPEN WHATSAPP
+    async function openWhatsApp(billId) {
+
+        try {
+            const result = await request(`/bills/${billId}/whatsapp`);
+
+            window.open(result.whatsapp_url, "_blank", "noopener");
+
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+
+    // SHOP LEDGER
+    async function loadLedger() {
+
+        const shopId = document.getElementById("ledgerShop").value;
+
+        if (!shopId) {
+            alert("Please select a shop first.");
+            return;
+        }
+
+        try {
+            const data = await request(`/shops/${shopId}/ledger`);
+
+            document.getElementById("ledgerDetails").classList.remove("hidden");
+
+            document.getElementById("ledgerOpening").textContent =
+                "₹" + Number(data.opening_balance).toFixed(2);
+
+            document.getElementById("ledgerBills").textContent =
+                "₹" + Number(data.total_bills).toFixed(2);
+
+            document.getElementById("ledgerPayments").textContent =
+                "₹" + Number(data.total_payments).toFixed(2);
+
+            document.getElementById("ledgerOutstanding").textContent =
+                "₹" + Number(data.outstanding_balance).toFixed(2);
+
+            document.getElementById("ledgerTable").innerHTML =
+                data.ledger.map(item => `
+                    <tr>
+                        <td>${item.date}</td>
+                        <td>${item.type}</td>
+                        <td>${item.reference}</td>
+                        <td>${item.details}</td>
+
+                        <td style="color:${item.amount < 0 ? 'green' : 'inherit'}">
+                            ₹${Number(item.amount).toFixed(2)}
+                        </td>
+
+                        <td>₹${Number(item.balance).toFixed(2)}</td>
+                    </tr>
+                `).join("");
+
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+
+    // CREATE SEVAI BILL
+    document.getElementById("sevaiBillForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        try {
+            const result = await request("/sevai-bills", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ shop_id: Number(document.getElementById("sevaiBillShop").value), quantity_kg: Number(document.getElementById("sevaiQuantity").value) })
+            });
+            const whatsapp = await request(`/sevai-bills/${result.bill_id}/whatsapp`);
+            const box = document.getElementById("sevaiBillMessage");
+            box.style.display = "block";
+            box.textContent = `Sevai Bill #${result.bill_id} generated. Previous balance: ₹${Number(result.previous_balance).toFixed(2)}. Today's bill: ₹${Number(result.total_amount).toFixed(2)}. Total due: ₹${Number(result.total_amount_due).toFixed(2)}. `;
+            const link = document.createElement("a"); link.href = whatsapp.whatsapp_url; link.target = "_blank"; link.rel = "noopener"; link.textContent = "Open WhatsApp to send Sevai bill"; link.style.display = "block"; link.style.marginTop = "10px"; link.style.color = "#176b36"; box.appendChild(link);
+            event.target.reset();
+        } catch (error) { showMessage("sevaiBillMessage", error.message); }
+    });
+
+    // RECORD SEVAI PAYMENT
+    document.getElementById("sevaiPaymentForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        try {
+            const result = await request("/sevai-payments", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ shop_id: Number(document.getElementById("sevaiPaymentShop").value), amount: Number(document.getElementById("sevaiPaymentAmount").value), payment_mode: document.getElementById("sevaiPaymentMode").value, notes: document.getElementById("sevaiPaymentNotes").value })
+            });
+            showMessage("sevaiPaymentMessage", `${result.message}. Received ₹${Number(result.amount_received).toFixed(2)}`);
+            event.target.reset();
+        } catch (error) { showMessage("sevaiPaymentMessage", error.message); }
+    });
+
+    // SEVAI BILL HISTORY
+    async function loadSevaiHistory() {
+        const shopId = document.getElementById("sevaiHistoryShop").value;
+        if (!shopId) { alert("Please select a Sevai shop first."); return; }
+        try {
+            const result = await request(`/shops/${shopId}/sevai-bills`);
+            document.getElementById("sevaiHistoryTable").innerHTML = result.bills.map(bill => `<tr><td>${bill.id}</td><td>${bill.bill_date}</td><td>${Number(bill.quantity_kg).toFixed(2)}</td><td>₹${Number(bill.price_per_kg).toFixed(2)}</td><td>₹${Number(bill.total_amount).toFixed(2)}</td><td><button class="secondary" onclick="openSevaiWhatsApp(${bill.id})">Share</button></td></tr>`).join("");
+        } catch (error) { alert(error.message); }
+    }
+
+    async function openSevaiWhatsApp(billId) {
+        try { const result = await request(`/sevai-bills/${billId}/whatsapp`); window.open(result.whatsapp_url, "_blank", "noopener"); }
+        catch (error) { alert(error.message); }
+    }
+
+    // SEVAI LEDGER
+    async function loadSevaiLedger() {
+        const shopId = document.getElementById("sevaiLedgerShop").value;
+        if (!shopId) { alert("Please select a Sevai shop first."); return; }
+        try {
+            const data = await request(`/shops/${shopId}/sevai-ledger`);
+            document.getElementById("sevaiLedgerDetails").classList.remove("hidden");
+            const entries = data.sevai_ledger || [];
+            const totalBills = entries.filter(x => x.entry_type === "Sevai Bill").reduce((sum, x) => sum + Number(x.amount), 0);
+            const totalPayments = entries.filter(x => x.entry_type !== "Sevai Bill").reduce((sum, x) => sum + Number(x.amount), 0);
+            document.getElementById("sevaiLedgerBills").textContent = "₹" + totalBills.toFixed(2);
+            document.getElementById("sevaiLedgerPayments").textContent = "₹" + totalPayments.toFixed(2);
+            document.getElementById("sevaiLedgerOutstanding").textContent = "₹" + Number(data.outstanding_balance).toFixed(2);
+            document.getElementById("sevaiLedgerTable").innerHTML = entries.map(item => {
+                const details = item.entry_type === "Sevai Bill" ? `${item.quantity_kg} kg × ₹${Number(item.price_per_kg).toFixed(2)}/kg` : `${item.payment_mode || ""} ${item.notes || ""}`;
+                return `<tr><td>${item.entry_date}</td><td>${item.entry_type}</td><td>#${item.id}</td><td>${details}</td><td style="color:${item.entry_type === "Payment" ? "green" : "inherit"}">₹${Number(item.amount).toFixed(2)}</td><td>₹${Number(item.running_balance).toFixed(2)}</td></tr>`;
+            }).join("");
+        } catch (error) { alert(error.message); }
+    }
+
+
+let allShopBalances = [];
+let currentBalanceShopFilter = "all";
+
+async function loadShopBalances() {
+
+    try {
+        const data = await request("/shop-balances");
+
+        allShopBalances = data.shops;
+        applyShopBalanceFilters();
+
+    } catch (error) {
+        console.error("Shop balances loading error:", error);
+        alert("Unable to load shop balances: " + error.message);
+    }
+}
+
+
+function displayShopBalances(shops, grandTotal) {
+
+    const table = document.getElementById("shopBalanceTable");
+    const footer = document.getElementById("shopBalanceFooter");
+
+    table.innerHTML = "";
+
+    if (shops.length === 0) {
+        table.innerHTML =
+            '<tr><td colspan="5">No shops found</td></tr>';
+    }
+
+    shops.forEach(shop => {
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${escapeHtml(shop.shop_name)}</td>
+            <td>₹${Number(shop.idiyappam_outstanding).toFixed(2)}</td>
+            <td>₹${Number(shop.sevai_outstanding).toFixed(2)}</td>
+            <td><strong>₹${Number(shop.total_outstanding).toFixed(2)}</strong></td>
+            <td>${Number(shop.is_active) === 1 ? "Active" : "Inactive"}</td>
+        `;
+
+        table.appendChild(row);
+    });
+
+    footer.innerHTML = `
+        <tr>
+            <th>Grand Total</th>
+            <th>₹${Number(grandTotal.idiyappam_outstanding).toFixed(2)}</th>
+            <th>₹${Number(grandTotal.sevai_outstanding).toFixed(2)}</th>
+            <th>₹${Number(grandTotal.total_outstanding).toFixed(2)}</th>
+            <th></th>
+        </tr>
+    `;
+}
+
+
+function filterShopBalances(status) {
+    // If a status was supplied, update the selected filter.
+    // If called by the search box, keep the current status filter.
+    if (status) {
+        currentBalanceShopFilter = status;
+    }
+
+    document.getElementById("allBalanceShopBtn").classList.toggle(
+        "primary", currentBalanceShopFilter === "all"
+    );
+    document.getElementById("allBalanceShopBtn").classList.toggle(
+        "secondary", currentBalanceShopFilter !== "all"
+    );
+    document.getElementById("activeBalanceShopBtn").classList.toggle(
+        "primary", currentBalanceShopFilter === "active"
+    );
+    document.getElementById("activeBalanceShopBtn").classList.toggle(
+        "secondary", currentBalanceShopFilter !== "active"
+    );
+    document.getElementById("inactiveBalanceShopBtn").classList.toggle(
+        "primary", currentBalanceShopFilter === "inactive"
+    );
+    document.getElementById("inactiveBalanceShopBtn").classList.toggle(
+        "secondary", currentBalanceShopFilter !== "inactive"
+    );
+
+    applyShopBalanceFilters();
+}
+
+function applyShopBalanceFilters() {
+    const search = document.getElementById("balanceSearch")
+        .value.trim().toLowerCase();
+
+    const filtered = allShopBalances.filter(shop => {
+        const matchesStatus = currentBalanceShopFilter === "all"
+            || (currentBalanceShopFilter === "active" && Number(shop.is_active) === 1)
+            || (currentBalanceShopFilter === "inactive" && Number(shop.is_active) === 0);
+        const matchesSearch = String(shop.shop_name || "").toLowerCase().includes(search);
+        return matchesStatus && matchesSearch;
+    });
+
+    // Recalculate totals for the currently visible shops.
+    const totals = filtered.reduce((sum, shop) => {
+        sum.idiyappam_outstanding += Number(shop.idiyappam_outstanding || 0);
+        sum.sevai_outstanding += Number(shop.sevai_outstanding || 0);
+        sum.total_outstanding += Number(shop.total_outstanding || 0);
+        return sum;
+    }, {
+        idiyappam_outstanding: 0,
+        sevai_outstanding: 0,
+        total_outstanding: 0
+    });
+
+    displayShopBalances(filtered, totals);
+}
+
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+
+
+    // MONTHLY SALES REPORT
+    async function loadMonthlyReport() {
+        const monthInput = document.getElementById("reportMonth");
+        const yearInput = document.getElementById("reportYear");
+
+        // Set current month/year on the first visit.
+        const now = new Date();
+        if (!monthInput.value) monthInput.value = String(now.getMonth() + 1);
+        if (!yearInput.value) yearInput.value = String(now.getFullYear());
+
+        const month = Number(monthInput.value);
+        const year = Number(yearInput.value);
+
+        if (!Number.isInteger(month) || month < 1 || month > 12 ||
+            !Number.isInteger(year) || year < 2000 || year > 2100) {
+            alert("Please select a valid month and year.");
+            return;
+        }
+
+        try {
+            const data = await request(`/monthly-report?month=${month}&year=${year}`);
+            const money = value => "₹" + Number(value || 0).toFixed(2);
+
+            document.getElementById("monthlyReportPeriod").textContent =
+                `Report period: ${data.period}`;
+
+            document.getElementById("monthlyIdiyappamPieces").textContent =
+                data.idiyappam.total_pieces;
+            document.getElementById("monthlyIdiyappamSales").textContent =
+                money(data.idiyappam.sales);
+            document.getElementById("monthlyIdiyappamPayments").textContent =
+                money(data.idiyappam.payments_received);
+            document.getElementById("monthlyIdiyappamOutstanding").textContent =
+                money(data.idiyappam.outstanding);
+
+            document.getElementById("monthlySevaiKg").textContent =
+                Number(data.sevai.total_kg || 0).toFixed(2) + " kg";
+            document.getElementById("monthlySevaiSales").textContent =
+                money(data.sevai.sales);
+            document.getElementById("monthlySevaiPayments").textContent =
+                money(data.sevai.payments_received);
+            document.getElementById("monthlySevaiOutstanding").textContent =
+                money(data.sevai.outstanding);
+
+            document.getElementById("monthlyCombinedSales").textContent =
+                money(data.combined.total_sales);
+            document.getElementById("monthlyCombinedPayments").textContent =
+                money(data.combined.payments_received);
+            document.getElementById("monthlyCombinedOutstanding").textContent =
+                money(data.combined.outstanding);
+
+            const rows = data.shop_wise_sales || [];
+            const tbody = document.getElementById("monthlyShopSalesTable");
+            const tfoot = document.getElementById("monthlyShopSalesFooter");
+            if (!rows.length) {
+                tbody.innerHTML = '<tr><td colspan="6">No shops found.</td></tr>';
+            } else {
+                tbody.innerHTML = rows.map(shop => `
+                    <tr>
+                        <td>${escapeHtml(shop.shop_name)}</td>
+                        <td>${Number(shop.idiyappam_pieces || 0)}</td>
+                        <td>${money(shop.idiyappam_sales)}</td>
+                        <td>${Number(shop.sevai_kg || 0).toFixed(2)}</td>
+                        <td>${money(shop.sevai_sales)}</td>
+                        <td><strong>${money(shop.total_sales)}</strong></td>
+                    </tr>
+                `).join("");
+            }
+
+            const totals = rows.reduce((sum, shop) => {
+                sum.pieces += Number(shop.idiyappam_pieces || 0);
+                sum.idiyappam += Number(shop.idiyappam_sales || 0);
+                sum.kg += Number(shop.sevai_kg || 0);
+                sum.sevai += Number(shop.sevai_sales || 0);
+                sum.total += Number(shop.total_sales || 0);
+                return sum;
+            }, {pieces: 0, idiyappam: 0, kg: 0, sevai: 0, total: 0});
+
+            tfoot.innerHTML = `
+                <tr>
+                    <th>Grand Total</th>
+                    <th>${totals.pieces}</th>
+                    <th>${money(totals.idiyappam)}</th>
+                    <th>${totals.kg.toFixed(2)}</th>
+                    <th>${money(totals.sevai)}</th>
+                    <th>${money(totals.total)}</th>
+                </tr>
+            `;
+        } catch (error) {
+            alert("Unable to load Monthly Sales Report: " + error.message);
+        }
+    }
+
+    // INITIAL DASHBOARD LOAD
+    loadDashboard();
+
+</script>
+
+</body>git status
+</html>
